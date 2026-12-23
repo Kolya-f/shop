@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/lib.php';
+require_once __DIR__ . '/auth.php';
 
 $catId = isset($_GET['cat']) && $_GET['cat'] !== '' ? (int)$_GET['cat'] : null;
 $q = trim($_GET['q'] ?? '');
@@ -40,6 +41,11 @@ $total = array_sum(array_column($tree, 'count'));
 
 pageStart('Каталог', 'index.php');
 ?>
+<div class="text-end mb-2">
+  <?php if (is_admin()): ?><a class="me-3" href="orders.php">Замовлення</a><?php endif; ?>
+  <a class="me-3" href="cart.php">Кошик (<?= array_sum($_SESSION['cart'] ?? []) ?>)</a>
+  <a href="account.php"><?= isset($_SESSION['user']) ? h($_SESSION['user']) . ' (вийти)' : 'Увійти' ?></a>
+</div>
 <div class="row g-4">
   <aside class="col-lg-3">
     <button class="btn btn-outline-secondary w-100 d-lg-none mb-2" data-bs-toggle="collapse" data-bs-target="#catPanel">
@@ -90,14 +96,14 @@ pageStart('Каталог', 'index.php');
         <option value="name"<?= $sort === 'name' ? ' selected' : '' ?>>За назвою</option>
       </select>
       <button class="btn btn-outline-secondary">Знайти</button>
-      <a class="btn btn-primary" href="product_form.php<?= $catId ? '?cat=' . $catId : '' ?>"><i class="bi bi-plus-lg"></i> Додати товар</a>
+      <?php if (is_admin()): ?><a class="btn btn-primary" href="product_form.php<?= $catId ? '?cat=' . $catId : '' ?>"><i class="bi bi-plus-lg"></i> Додати товар</a><?php endif; ?>
     </form>
 
     <?php if (!$products): ?>
       <div class="empty">
         <i class="bi bi-inbox"></i>
         <?= $q !== '' ? 'Нічого не знайдено за запитом «' . h($q) . '».' : 'У цій категорії ще немає товарів.' ?><br>
-        <a href="product_form.php<?= $catId ? '?cat=' . $catId : '' ?>">Додати товар</a>
+        <?php if (is_admin()): ?><a href="product_form.php<?= $catId ? '?cat=' . $catId : '' ?>">Додати товар</a><?php endif; ?>
       </div>
     <?php else: ?>
     <div class="pgrid">
@@ -114,13 +120,20 @@ pageStart('Каталог', 'index.php');
             </div>
             <div class="pfoot">
               <span class="price"><?= money((float)$p['price']) ?></span>
-              <span class="d-flex gap-1">
+              <?php if ($p['quantity'] > 0): ?>
+              <form method="post" action="cart.php">
+                <input type="hidden" name="token" value="<?= $_SESSION['token'] ??= bin2hex(random_bytes(16)) ?>">
+                <input type="hidden" name="id" value="<?= $p['id'] ?>">
+                <button class="btn btn-sm btn-primary" name="action" value="add">У кошик</button>
+              </form>
+              <?php endif; ?>
+              <?php if (is_admin()): ?><span class="d-flex gap-1">
                 <a class="btn btn-sm btn-outline-secondary iconbtn" href="product_form.php?id=<?= $p['id'] ?>" title="Редагувати" aria-label="Редагувати"><i class="bi bi-pencil"></i></a>
                 <form method="post" action="product_delete.php" data-confirm="Видалити «<?= h($p['name']) ?>»?">
                   <?= csrfField() ?><input type="hidden" name="id" value="<?= $p['id'] ?>">
                   <button class="btn btn-sm btn-outline-danger iconbtn" title="Видалити" aria-label="Видалити"><i class="bi bi-trash"></i></button>
                 </form>
-              </span>
+              </span><?php endif; ?>
             </div>
           </div>
         </article>

@@ -1,4 +1,7 @@
 <?php
+require_once __DIR__ . '/auth.php';
+require_admin();
+
 require __DIR__ . '/lib.php';
 
 $id = (int)($_GET['id'] ?? $_POST['id'] ?? 0);

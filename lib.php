@@ -1,6 +1,6 @@
 <?php
 // Спільні функції: БД, дерево категорій, кольори, шаблон сторінки
-session_start();
+if (session_status() === PHP_SESSION_NONE) session_start();
 
 function db(): PDO {
     static $pdo = null;

@@ -1,4 +1,7 @@
 <?php
+require_once __DIR__ . '/auth.php';
+require_admin();
+
 require __DIR__ . '/lib.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
